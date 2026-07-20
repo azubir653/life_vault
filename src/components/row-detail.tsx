@@ -77,9 +77,21 @@ export function RowDetail({
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="font-semibold">Row detail</h2>
-          <Button variant="ghost" size="sm" onClick={onClose}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              Editing
+            </div>
+            <h2 className="font-display text-xl font-semibold tracking-tight">
+              Row detail
+            </h2>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            className="rounded-full"
+          >
             ✕
           </Button>
         </div>

@@ -50,22 +50,38 @@ export function SpaceView({ id }: { id: string }) {
     router.refresh();
   }
 
-  if (error) return <div className="p-8 text-destructive">{error}</div>;
-  if (!space) return <div className="p-8 text-muted-foreground">Loading…</div>;
+  if (error)
+    return <div className="p-8 text-destructive">{error}</div>;
+  if (!space)
+    return <div className="p-8 text-muted-foreground animate-pulse">Loading…</div>;
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">
-          <span className="mr-2">{space.icon ?? "📄"}</span>
-          {space.name}
-        </h1>
-        <Button variant="ghost" size="sm" onClick={deleteSpace}>
+    <div className="mx-auto max-w-6xl px-8 py-10 lv-rise">
+      <div className="flex items-start justify-between mb-8">
+        <div className="flex items-center gap-4">
+          <span className="grid place-items-center h-14 w-14 rounded-2xl bg-accent text-2xl shadow-[var(--shadow-soft)]">
+            {space.icon ?? "📄"}
+          </span>
+          <div>
+            <h1 className="font-display text-3xl font-semibold tracking-tight">
+              {space.name}
+            </h1>
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground capitalize">
+              {space.section === "personal" ? "Personal · private" : "Family · shared"}
+            </span>
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={deleteSpace}
+          className="text-muted-foreground hover:text-destructive"
+        >
           Delete space
         </Button>
       </div>
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-5">
         <Button size="sm" onClick={addRow} disabled={space.columns.length === 0}>
           + Add row
         </Button>
@@ -73,16 +89,25 @@ export function SpaceView({ id }: { id: string }) {
       </div>
 
       {space.columns.length === 0 ? (
-        <p className="text-muted-foreground">
-          No columns yet. Add a column to start building this space.
-        </p>
+        <div className="rounded-2xl border border-dashed border-border bg-card/50 px-8 py-16 text-center">
+          <div className="text-3xl mb-3">🧱</div>
+          <p className="font-medium">No columns yet</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Add a column to start shaping this space.
+          </p>
+        </div>
       ) : (
-        <div className="rounded-md border overflow-x-auto">
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto shadow-[var(--shadow-soft)]">
           <Table>
             <TableHeader>
-              <TableRow>
+              <TableRow className="hover:bg-transparent border-border">
                 {space.columns.map((c) => (
-                  <TableHead key={c.id}>{c.name}</TableHead>
+                  <TableHead
+                    key={c.id}
+                    className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground font-semibold h-11"
+                  >
+                    {c.name}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -90,21 +115,27 @@ export function SpaceView({ id }: { id: string }) {
               {rows.map((r) => (
                 <TableRow
                   key={r.id}
-                  className="cursor-pointer"
+                  className="cursor-pointer border-border transition-colors hover:bg-accent/40"
                   onClick={() => setSelected(r)}
                 >
-                  {space.columns.map((c) => (
-                    <TableCell key={c.id}>{formatCell(c, r.data[c.id])}</TableCell>
+                  {space.columns.map((c, i) => (
+                    <TableCell
+                      key={c.id}
+                      className={i === 0 ? "font-medium py-3" : "py-3"}
+                    >
+                      {formatCell(c, r.data[c.id])}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))}
               {rows.length === 0 && (
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableCell
                     colSpan={space.columns.length}
-                    className="text-muted-foreground text-center py-6"
+                    className="text-muted-foreground text-center py-10"
                   >
-                    No rows yet.
+                    No rows yet — hit{" "}
+                    <span className="font-medium text-foreground">+ Add row</span>.
                   </TableCell>
                 </TableRow>
               )}
