@@ -1,19 +1,20 @@
 import { prisma } from "@/lib/prisma";
 import { parseColumns, ValidationError, type ColumnDef } from "@/lib/columns";
 import { handle, isSection } from "@/lib/api";
+import { requireUser, requireSpaceAccess } from "@/lib/guard";
 
 type Params = { params: Promise<{ id: string }> };
 
-// GET /api/spaces/[id] — one space with its rows
+// GET /api/spaces/[id] — one space with its rows (access-checked)
 export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
   return handle(async () => {
-    const space = await prisma.space.findUnique({
+    const user = await requireUser();
+    await requireSpaceAccess(id, user);
+    return prisma.space.findUnique({
       where: { id },
       include: { rows: { orderBy: { createdAt: "asc" } } },
     });
-    if (!space) throw new ValidationError("space not found");
-    return space;
   });
 }
 
@@ -21,6 +22,8 @@ export async function GET(_req: Request, { params }: Params) {
 export async function PATCH(req: Request, { params }: Params) {
   const { id } = await params;
   return handle(async () => {
+    const user = await requireUser();
+    await requireSpaceAccess(id, user, { write: true });
     const body = await req.json();
     const data: {
       name?: string;
@@ -48,6 +51,8 @@ export async function PATCH(req: Request, { params }: Params) {
 export async function DELETE(_req: Request, { params }: Params) {
   const { id } = await params;
   return handle(async () => {
+    const user = await requireUser();
+    await requireSpaceAccess(id, user, { write: true });
     await prisma.space.delete({ where: { id } });
     return { ok: true };
   });

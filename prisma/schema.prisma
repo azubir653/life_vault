@@ -10,15 +10,28 @@ datasource db {
   provider = "mysql"
 }
 
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  role         Role     @default(member)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 model Space {
   id        String   @id @default(cuid())
   name      String
   section   Section
+  ownerId   String? // creator; personal spaces are visible only to their owner
   icon      String? // optional emoji
   columns   Json // ColumnDef[]  — see src/lib/columns.ts
   rows      Row[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
 }
 
 model Row {
@@ -35,4 +48,10 @@ model Row {
 enum Section {
   personal
   family
+}
+
+enum Role {
+  admin
+  member
+  viewer
 }

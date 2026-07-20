@@ -15,6 +15,13 @@ export type Space = {
 
 export type RowRec = { id: string; spaceId: string; data: RowData };
 
+export type Me = {
+  id: string;
+  email: string | null;
+  name: string | null;
+  role: "admin" | "member" | "viewer";
+};
+
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -24,6 +31,7 @@ async function json<T>(res: Response): Promise<T> {
 }
 
 export const api = {
+  me: () => fetch("/api/me").then(json<Me>),
   listSpaces: () => fetch("/api/spaces").then(json<Space[]>),
   getSpace: (id: string) =>
     fetch(`/api/spaces/${id}`).then(json<Space & { rows: RowRec[] }>),

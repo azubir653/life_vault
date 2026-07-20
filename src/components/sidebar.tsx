@@ -3,16 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { api, type Space } from "@/lib/client";
+import { signOut } from "next-auth/react";
+import { api, type Space, type Me } from "@/lib/client";
 import { NewSpaceDialog } from "@/components/new-space-dialog";
 
 export function Sidebar() {
   const [spaces, setSpaces] = useState<Space[]>([]);
+  const [me, setMe] = useState<Me | null>(null);
   const pathname = usePathname();
 
   const load = () => api.listSpaces().then(setSpaces).catch(console.error);
   useEffect(() => {
     load();
+    api.me().then(setMe).catch(() => setMe(null));
   }, []);
 
   const groups: { key: "personal" | "family"; label: string }[] = [
@@ -71,8 +74,31 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-sidebar-border">
-        <NewSpaceDialog onCreated={load} />
+      <div className="p-3 border-t border-sidebar-border space-y-3">
+        {me && me.role !== "viewer" && <NewSpaceDialog onCreated={load} />}
+
+        {me && (
+          <div className="flex items-center gap-2 px-1">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sidebar-accent text-sm font-medium text-sidebar-accent-foreground uppercase">
+              {(me.name ?? me.email ?? "?").charAt(0)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium">
+                {me.name ?? me.email}
+              </div>
+              <div className="text-[11px] capitalize text-muted-foreground">
+                {me.role}
+              </div>
+            </div>
+            <button
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              title="Sign out"
+              className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-sidebar-accent/50 hover:text-foreground"
+            >
+              ⏻
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   );

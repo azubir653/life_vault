@@ -227,6 +227,12 @@ The sidebar is split into two clearly labelled sections. Both section names are 
 | Jul 2026 | v1 column types = 7 (text, number, date, dropdown, yesno, currency, link) | File/Image, Rating, Rich Text deferred — need real infra (uploads, Tiptap) |
 | Jul 2026 | Prisma 7 with `@prisma/adapter-mariadb` driver adapter | Prisma 7 requires a driver adapter; XAMPP runs MariaDB (also speaks MySQL) |
 | Jul 2026 | Native `<input type="date">`, CSS-transition slide-over | YAGNI — no date-picker lib; Framer Motion deferred until animation gets rich |
+| Jul 2026 | **Auth slice**: Auth.js (next-auth v5) Credentials + JWT sessions | No DB session table needed (fits shared hosting); split edge-safe `auth.config.ts` for middleware, node `auth.ts` for authorize |
+| Jul 2026 | Passwords hashed with bcryptjs (cost 12) | Pure-JS, no native build on shared hosting |
+| Jul 2026 | Roles: admin / member / viewer; viewer = read-only | Maps CLAUDE.md §05; RBAC enforced server-side in `src/lib/guard.ts` |
+| Jul 2026 | Personal spaces isolated by `Space.ownerId` (hidden even from admin) | Matches §05 "Private Space owner-only"; guard returns 404 to not leak existence |
+| Jul 2026 | Super-admin seeded from env via `scripts/seed-admin.ts` | No self-signup; admin provisions others (user-mgmt UI = later slice) |
+| Jul 2026 | Appearance prefs in localStorage (theme/accent/style) | Per-browser now; migrate to per-user DB once auth UI matures |
 
 ---
 
@@ -257,8 +263,9 @@ The sidebar is split into two clearly labelled sections. Both section names are 
 
 ### Local dev setup
 1. XAMPP → start MySQL module (not just Apache). DB `lifevault` exists.
-2. `npm run dev` → http://localhost:3000
-3. Tests: `npx tsx src/lib/columns.test.ts` (pure) · `npx tsx scripts/db-roundtrip.ts` (needs DB).
+2. Set `AUTH_SECRET` + `SUPER_ADMIN_*` in `.env`, then seed: `npx tsx scripts/seed-admin.ts`.
+3. `npm run dev` → http://localhost:3000 → redirects to `/login`. Sign in with the super-admin creds.
+4. Tests: `npx tsx src/lib/columns.test.ts` (pure) · `npx tsx scripts/db-roundtrip.ts` (needs DB).
 4. **Known XAMPP issue:** MariaDB was upgraded (100108→100428) but system tables weren't — `prisma migrate` fails with "Column count of mysql.proc is wrong". Tables were created via raw SQL (`prisma db execute`) as a workaround. To fix properly: `sudo /Applications/XAMPP/xamppfiles/bin/mysql_upgrade --force -u root --socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock`, then `prisma migrate dev` can baseline.
 
 ---
