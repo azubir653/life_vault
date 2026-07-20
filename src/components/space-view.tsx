@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { api, type Space, type RowRec } from "@/lib/client";
 import { formatCell } from "@/components/field-input";
 import { AddColumnDialog } from "@/components/add-column-dialog";
+import { EditColumnDialog } from "@/components/edit-column-dialog";
 import { RowDetail } from "@/components/row-detail";
 
 export function SpaceView({ id }: { id: string }) {
@@ -101,12 +102,15 @@ export function SpaceView({ id }: { id: string }) {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent border-border">
-                {space.columns.map((c) => (
+                {space.columns.map((c, i) => (
                   <TableHead
                     key={c.id}
-                    className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground font-semibold h-11"
+                    className="group/head text-[11px] uppercase tracking-[0.08em] text-muted-foreground font-semibold h-11"
                   >
-                    {c.name}
+                    <span className="inline-flex items-center">
+                      {c.name}
+                      <EditColumnDialog space={space} index={i} onDone={load} />
+                    </span>
                   </TableHead>
                 ))}
               </TableRow>
