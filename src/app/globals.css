@@ -48,27 +48,32 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-/* ── LifeVault — "family vault": warm paper, evergreen accent ── */
+/* ── LifeVault theme system ──
+   Accent is driven by a single hue var (--accent-h) so accent picker only
+   swaps the hue. Style presets tweak radius / shadow / display font / wash.
+   Persisted to localStorage per browser (per-user DB prefs land with auth). */
 :root {
+  --accent-h: 165; /* evergreen default; overridden by [data-accent] */
+
   --background: oklch(0.986 0.006 95);
   --foreground: oklch(0.26 0.018 75);
   --card: oklch(0.998 0.004 95);
   --card-foreground: oklch(0.26 0.018 75);
   --popover: oklch(0.998 0.004 95);
   --popover-foreground: oklch(0.26 0.018 75);
-  --primary: oklch(0.48 0.082 165);
-  --primary-foreground: oklch(0.99 0.01 95);
+  --primary: oklch(0.48 0.09 var(--accent-h));
+  --primary-foreground: oklch(0.99 0.01 var(--accent-h));
   --secondary: oklch(0.952 0.01 95);
   --secondary-foreground: oklch(0.32 0.02 75);
   --muted: oklch(0.955 0.008 95);
   --muted-foreground: oklch(0.53 0.016 80);
-  --accent: oklch(0.93 0.028 160);
-  --accent-foreground: oklch(0.38 0.06 165);
+  --accent: oklch(0.93 0.03 var(--accent-h));
+  --accent-foreground: oklch(0.38 0.06 var(--accent-h));
   --destructive: oklch(0.55 0.19 27);
   --border: oklch(0.9 0.01 90);
   --input: oklch(0.91 0.01 90);
-  --ring: oklch(0.48 0.082 165);
-  --chart-1: oklch(0.48 0.082 165);
+  --ring: oklch(0.48 0.09 var(--accent-h));
+  --chart-1: oklch(0.48 0.09 var(--accent-h));
   --chart-2: oklch(0.62 0.1 145);
   --chart-3: oklch(0.7 0.11 85);
   --chart-4: oklch(0.6 0.13 45);
@@ -76,15 +81,17 @@
   --radius: 0.7rem;
   --sidebar: oklch(0.965 0.011 95);
   --sidebar-foreground: oklch(0.3 0.018 75);
-  --sidebar-primary: oklch(0.48 0.082 165);
-  --sidebar-primary-foreground: oklch(0.99 0.01 95);
-  --sidebar-accent: oklch(0.93 0.028 160);
-  --sidebar-accent-foreground: oklch(0.34 0.05 165);
+  --sidebar-primary: oklch(0.48 0.09 var(--accent-h));
+  --sidebar-primary-foreground: oklch(0.99 0.01 var(--accent-h));
+  --sidebar-accent: oklch(0.93 0.03 var(--accent-h));
+  --sidebar-accent-foreground: oklch(0.34 0.05 var(--accent-h));
   --sidebar-border: oklch(0.9 0.01 90);
-  --sidebar-ring: oklch(0.48 0.082 165);
+  --sidebar-ring: oklch(0.48 0.09 var(--accent-h));
   --shadow-soft: 0 1px 2px oklch(0.3 0.02 75 / 0.04), 0 8px 24px oklch(0.3 0.02 75 / 0.06);
+  --wash: 1; /* background atmosphere on/off (styles toggle to 0) */
 }
 
+/* dark tokens — .dark is toggled by the no-flash init script (resolves system) */
 .dark {
   --background: oklch(0.185 0.012 165);
   --foreground: oklch(0.94 0.008 95);
@@ -92,63 +99,60 @@
   --card-foreground: oklch(0.94 0.008 95);
   --popover: oklch(0.22 0.014 165);
   --popover-foreground: oklch(0.94 0.008 95);
-  --primary: oklch(0.66 0.1 162);
-  --primary-foreground: oklch(0.17 0.02 165);
+  --primary: oklch(0.66 0.11 var(--accent-h));
+  --primary-foreground: oklch(0.17 0.02 var(--accent-h));
   --secondary: oklch(0.27 0.016 165);
   --secondary-foreground: oklch(0.94 0.008 95);
   --muted: oklch(0.26 0.014 165);
   --muted-foreground: oklch(0.68 0.014 95);
-  --accent: oklch(0.31 0.032 163);
-  --accent-foreground: oklch(0.9 0.03 160);
+  --accent: oklch(0.31 0.035 var(--accent-h));
+  --accent-foreground: oklch(0.9 0.03 var(--accent-h));
   --destructive: oklch(0.7 0.17 24);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.66 0.1 162);
-  --chart-1: oklch(0.66 0.1 162);
+  --ring: oklch(0.66 0.11 var(--accent-h));
+  --chart-1: oklch(0.66 0.11 var(--accent-h));
   --chart-2: oklch(0.7 0.11 145);
   --chart-3: oklch(0.75 0.11 85);
   --chart-4: oklch(0.68 0.13 45);
   --chart-5: oklch(0.62 0.1 250);
   --sidebar: oklch(0.165 0.012 165);
   --sidebar-foreground: oklch(0.9 0.008 95);
-  --sidebar-primary: oklch(0.66 0.1 162);
-  --sidebar-primary-foreground: oklch(0.17 0.02 165);
-  --sidebar-accent: oklch(0.31 0.032 163);
-  --sidebar-accent-foreground: oklch(0.9 0.03 160);
+  --sidebar-primary: oklch(0.66 0.11 var(--accent-h));
+  --sidebar-primary-foreground: oklch(0.17 0.02 var(--accent-h));
+  --sidebar-accent: oklch(0.31 0.035 var(--accent-h));
+  --sidebar-accent-foreground: oklch(0.9 0.03 var(--accent-h));
   --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.66 0.1 162);
+  --sidebar-ring: oklch(0.66 0.11 var(--accent-h));
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px oklch(0 0 0 / 0.35);
 }
 
-/* Auto dark for system preference (per-user toggle comes in a later slice) */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: oklch(0.185 0.012 165);
-    --foreground: oklch(0.94 0.008 95);
-    --card: oklch(0.22 0.014 165);
-    --card-foreground: oklch(0.94 0.008 95);
-    --popover: oklch(0.22 0.014 165);
-    --popover-foreground: oklch(0.94 0.008 95);
-    --primary: oklch(0.66 0.1 162);
-    --primary-foreground: oklch(0.17 0.02 165);
-    --secondary: oklch(0.27 0.016 165);
-    --secondary-foreground: oklch(0.94 0.008 95);
-    --muted: oklch(0.26 0.014 165);
-    --muted-foreground: oklch(0.68 0.014 95);
-    --accent: oklch(0.31 0.032 163);
-    --accent-foreground: oklch(0.9 0.03 160);
-    --border: oklch(1 0 0 / 9%);
-    --input: oklch(1 0 0 / 13%);
-    --ring: oklch(0.66 0.1 162);
-    --sidebar: oklch(0.165 0.012 165);
-    --sidebar-foreground: oklch(0.9 0.008 95);
-    --sidebar-primary: oklch(0.66 0.1 162);
-    --sidebar-primary-foreground: oklch(0.17 0.02 165);
-    --sidebar-accent: oklch(0.31 0.032 163);
-    --sidebar-accent-foreground: oklch(0.9 0.03 160);
-    --sidebar-border: oklch(1 0 0 / 9%);
-    --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px oklch(0 0 0 / 0.35);
-  }
+/* ── Accent presets: swap the hue only ── */
+:root[data-accent="evergreen"] { --accent-h: 165; }
+:root[data-accent="ocean"] { --accent-h: 245; }
+:root[data-accent="amber"] { --accent-h: 75; }
+:root[data-accent="rose"] { --accent-h: 18; }
+
+/* ── Style presets ── */
+/* Warm (default): serif display, rounded, soft shadow, atmospheric wash */
+/* Modern: geometric sans display, roomier radius, keeps depth */
+:root[data-style="modern"] {
+  --radius: 0.95rem;
+  --font-display: var(--font-sans);
+}
+/* Clean: crisp sans, tighter radius, faint shadow, no wash */
+:root[data-style="clean"] {
+  --radius: 0.5rem;
+  --font-display: var(--font-sans);
+  --shadow-soft: 0 1px 2px oklch(0.3 0.02 75 / 0.06);
+  --wash: 0;
+}
+/* Minimal: sans, sharp radius, no shadow, no wash — pure structure */
+:root[data-style="minimal"] {
+  --radius: 0.3rem;
+  --font-display: var(--font-sans);
+  --shadow-soft: none;
+  --wash: 0;
 }
 
 @layer base {
@@ -157,11 +161,19 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* faint atmospheric wash so it never reads as flat white */
+    position: relative;
+  }
+  /* atmospheric wash on a fixed layer so styles can toggle it via --wash */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--wash, 1);
     background-image:
-      radial-gradient(120% 80% at 100% 0%, oklch(0.48 0.082 165 / 0.05), transparent 60%),
-      radial-gradient(90% 70% at 0% 100%, oklch(0.7 0.11 85 / 0.045), transparent 55%);
-    background-attachment: fixed;
+      radial-gradient(120% 80% at 100% 0%, oklch(0.55 0.12 var(--accent-h) / 0.06), transparent 60%),
+      radial-gradient(90% 70% at 0% 100%, oklch(0.7 0.11 85 / 0.04), transparent 55%);
   }
   html {
     @apply font-sans;

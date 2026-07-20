@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hanken_Grotesk, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Sidebar } from "@/components/sidebar";
+import { INIT_SCRIPT } from "@/lib/theme";
 
 // Body: humanist grotesk (clean, warm). Display: Fraunces (editorial serif).
 const bodyFont = Hanken_Grotesk({
@@ -26,7 +27,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <div className="flex min-h-screen">
           <Sidebar />

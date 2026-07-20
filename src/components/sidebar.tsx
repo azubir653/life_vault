@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api, type Space } from "@/lib/client";
 import { NewSpaceDialog } from "@/components/new-space-dialog";
+import { AppearanceDialog } from "@/components/appearance-dialog";
 
 export function Sidebar() {
   const [spaces, setSpaces] = useState<Space[]>([]);
@@ -71,7 +72,8 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-sidebar-border">
+      <div className="p-3 border-t border-sidebar-border space-y-1">
+        <AppearanceDialog />
         <NewSpaceDialog onCreated={load} />
       </div>
     </aside>
