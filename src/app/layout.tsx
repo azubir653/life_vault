@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk, Fraunces } from "next/font/google";
 import "./globals.css";
+import { INIT_SCRIPT } from "@/lib/theme";
 
 // Body: humanist grotesk (clean, warm). Display: Fraunces (editorial serif).
 const bodyFont = Hanken_Grotesk({
@@ -27,6 +28,10 @@ export default function RootLayout({
       className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {/* no-flash theme init: sets .dark + data-accent/data-style before paint */}
+        <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
+      </head>
       {/* suppressHydrationWarning: browser extensions (e.g. password managers)
           inject attributes on <body> before React hydrates. */}
       <body className="min-h-full" suppressHydrationWarning>

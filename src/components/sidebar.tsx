@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { api, type Space, type Me } from "@/lib/client";
 import { NewSpaceDialog } from "@/components/new-space-dialog";
+import { AppearanceDialog } from "@/components/appearance-dialog";
 
 export function Sidebar() {
   const [spaces, setSpaces] = useState<Space[]>([]);
@@ -79,7 +80,8 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-3 border-t border-sidebar-border space-y-3">
+      <div className="p-3 border-t border-sidebar-border space-y-2">
+        <AppearanceDialog />
         {me && me.role !== "viewer" && <NewSpaceDialog onCreated={load} />}
 
         {me && (
