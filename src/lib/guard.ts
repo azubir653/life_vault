@@ -11,6 +11,13 @@ export async function requireUser(): Promise<SessionUser> {
   return { id: session.user.id, role: session.user.role, email: session.user.email };
 }
 
+// Require the admin (super-admin) role. 403 otherwise.
+export async function requireAdmin(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (user.role !== "admin") throw new HttpError(403, "admins only");
+  return user;
+}
+
 // Load a space and enforce access. Rules:
 //  - personal spaces are visible ONLY to their owner (even admins can't see them)
 //  - family spaces are readable by any signed-in user

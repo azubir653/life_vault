@@ -15,11 +15,21 @@ export type Space = {
 
 export type RowRec = { id: string; spaceId: string; data: RowData };
 
+export type Role = "admin" | "member" | "viewer";
+
 export type Me = {
   id: string;
   email: string | null;
   name: string | null;
-  role: "admin" | "member" | "viewer";
+  role: Role;
+};
+
+export type Member = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: Role;
+  createdAt: string;
 };
 
 async function json<T>(res: Response): Promise<T> {
@@ -32,6 +42,21 @@ async function json<T>(res: Response): Promise<T> {
 
 export const api = {
   me: () => fetch("/api/me").then(json<Me>),
+
+  // — members (admin only) —
+  listUsers: () => fetch("/api/users").then(json<Member[]>),
+  createUser: (data: { email: string; name?: string; role: Role; password: string }) =>
+    fetch("/api/users", { method: "POST", body: JSON.stringify(data) }).then(json<Member>),
+  updateUser: (
+    id: string,
+    data: { name?: string; role?: Role; password?: string },
+  ) =>
+    fetch(`/api/users/${id}`, { method: "PATCH", body: JSON.stringify(data) }).then(
+      json<Member>,
+    ),
+  deleteUser: (id: string) =>
+    fetch(`/api/users/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
+
   listSpaces: () => fetch("/api/spaces").then(json<Space[]>),
   getSpace: (id: string) =>
     fetch(`/api/spaces/${id}`).then(json<Space & { rows: RowRec[] }>),

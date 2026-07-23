@@ -46,6 +46,11 @@ export function Sidebar() {
         <NavLink href="/" active={pathname === "/"} icon="◱">
           Dashboard
         </NavLink>
+        {me?.role === "admin" && (
+          <NavLink href="/members" active={pathname === "/members"} icon="👥">
+            Members
+          </NavLink>
+        )}
 
         {groups.map((g) => {
           const items = spaces.filter((s) => s.section === g.key);
