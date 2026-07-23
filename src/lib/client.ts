@@ -40,8 +40,28 @@ async function json<T>(res: Response): Promise<T> {
   return res.json();
 }
 
+export type DashboardData = {
+  spaces: {
+    id: string;
+    name: string;
+    icon: string | null;
+    section: Section;
+    rowCount: number;
+    updatedAt: string;
+  }[];
+  recent: {
+    id: string;
+    spaceId: string;
+    spaceName: string;
+    spaceIcon: string | null;
+    title: string | null;
+    updatedAt: string;
+  }[];
+};
+
 export const api = {
   me: () => fetch("/api/me").then(json<Me>),
+  dashboard: () => fetch("/api/dashboard").then(json<DashboardData>),
 
   // — members (admin only) —
   listUsers: () => fetch("/api/users").then(json<Member[]>),
