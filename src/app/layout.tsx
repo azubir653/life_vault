@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, Fraunces } from "next/font/google";
 import "./globals.css";
 import { INIT_SCRIPT } from "@/lib/theme";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 
 // Body: humanist grotesk (clean, warm). Display: Fraunces (editorial serif).
 const bodyFont = Hanken_Grotesk({
@@ -17,6 +18,11 @@ const displayFont = Fraunces({
 export const metadata: Metadata = {
   title: "LifeVault",
   description: "Private family life OS",
+  appleWebApp: { capable: true, title: "LifeVault", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2b7a63",
 };
 
 export default function RootLayout({
@@ -36,6 +42,7 @@ export default function RootLayout({
           inject attributes on <body> before React hydrates. */}
       <body className="min-h-full" suppressHydrationWarning>
         {children}
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

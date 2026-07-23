@@ -6,6 +6,8 @@ import { authConfig } from "@/auth.config";
 export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
-  // Protect pages only. All /api is excluded — route guards return 401 JSON.
-  matcher: ["/((?!api|login|_next/static|_next/image|favicon.ico).*)"],
+  // Protect pages only. Exclude /api (guards handle it) + public PWA assets.
+  matcher: [
+    "/((?!api|login|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icon|apple-icon).*)",
+  ],
 };
