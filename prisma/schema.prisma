@@ -53,12 +53,28 @@ model Row {
   id        String     @id @default(cuid())
   spaceId   String
   space     Space      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  data      Json // { [columnId]: value }
-  reminders Reminder[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  data        Json // { [columnId]: value }
+  reminders   Reminder[]
+  attachments Attachment[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@index([spaceId])
+}
+
+// A file (receipt, photo, PDF) attached to a row. Stored on local disk under
+// /uploads; served (access-checked) via /api/attachments/[id].
+model Attachment {
+  id         String   @id @default(cuid())
+  rowId      String
+  row        Row      @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  filename   String // original name
+  storedName String // name on disk
+  mime       String
+  size       Int
+  createdAt  DateTime @default(now())
+
+  @@index([rowId])
 }
 
 // A reminder anchored to a Date column value on a row.

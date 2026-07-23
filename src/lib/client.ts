@@ -15,6 +15,14 @@ export type Space = {
 
 export type RowRec = { id: string; spaceId: string; data: RowData };
 
+export type Attachment = {
+  id: string;
+  filename: string;
+  mime: string;
+  size: number;
+  createdAt: string;
+};
+
 export type AccessLevel = "viewer" | "editor";
 
 export type SpaceMember = {
@@ -181,6 +189,19 @@ export const api = {
     }).then(json<Reminder>),
   deleteReminder: (id: string) =>
     fetch(`/api/reminders/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
+
+  // — attachments —
+  listAttachments: (rowId: string) =>
+    fetch(`/api/rows/${rowId}/attachments`).then(json<Attachment[]>),
+  uploadAttachment: (rowId: string, file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return fetch(`/api/rows/${rowId}/attachments`, { method: "POST", body: fd }).then(
+      json<Attachment>,
+    );
+  },
+  deleteAttachment: (id: string) =>
+    fetch(`/api/attachments/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
 
   addRow: (spaceId: string, data: RowData) =>
     fetch(`/api/spaces/${spaceId}/rows`, {

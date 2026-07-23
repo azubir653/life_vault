@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FieldInput } from "@/components/field-input";
 import { RowReminders } from "@/components/row-reminders";
+import { RowAttachments } from "@/components/row-attachments";
 import { api, type Space, type RowRec, type RowData } from "@/lib/client";
 
 // Right-side slide-over. CSS transition per spec (Framer Motion deferred).
@@ -126,6 +127,15 @@ export function RowDetail({
                 Reminders
               </Label>
               <RowReminders rowId={row.id} columns={space.columns} readOnly={readOnly} />
+            </div>
+          )}
+
+          {row && (
+            <div className="space-y-2 border-t border-border pt-4">
+              <Label className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+                Attachments
+              </Label>
+              <RowAttachments rowId={row.id} readOnly={readOnly} />
             </div>
           )}
         </fieldset>
