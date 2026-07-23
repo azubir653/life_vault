@@ -2,7 +2,41 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, type DashboardData } from "@/lib/client";
+import { api, type DashboardData, type ReminderItem } from "@/lib/client";
+
+function whenLabel(r: ReminderItem): string {
+  if (r.daysUntil === 0) return "today";
+  if (r.daysUntil < 0) return `${-r.daysUntil}d ago`;
+  if (r.daysUntil === 1) return "tomorrow";
+  return `in ${r.daysUntil}d`;
+}
+
+function ReminderRow({ r, tone }: { r: ReminderItem; tone: "overdue" | "upcoming" }) {
+  return (
+    <Link
+      href={`/spaces/${r.spaceId}`}
+      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
+    >
+      <span className="text-lg">{r.spaceIcon ?? "⏰"}</span>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-medium">
+          {r.title ?? "Untitled item"}
+          {r.note && <span className="font-normal text-muted-foreground"> — {r.note}</span>}
+        </div>
+        <div className="text-xs text-muted-foreground">
+          {r.spaceName} · {r.offset} · {r.columnName}
+        </div>
+      </div>
+      <span
+        className={`shrink-0 text-xs font-medium ${
+          tone === "overdue" ? "text-destructive" : "text-primary"
+        }`}
+      >
+        {whenLabel(r)}
+      </span>
+    </Link>
+  );
+}
 
 // relative time, no dependency
 function ago(iso: string): string {
@@ -41,6 +75,34 @@ export default function Dashboard() {
           {data.spaces.length} space{data.spaces.length === 1 ? "" : "s"} ·{" "}
           {totalRows} item{totalRows === 1 ? "" : "s"} tracked.
         </p>
+      )}
+
+      {/* Overdue */}
+      {data && data.overdue.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-destructive">
+            Overdue
+          </h2>
+          <div className="divide-y divide-border overflow-hidden rounded-2xl border border-destructive/40 bg-card shadow-[var(--shadow-soft)]">
+            {data.overdue.map((r) => (
+              <ReminderRow key={r.id} r={r} tone="overdue" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Upcoming */}
+      {data && data.upcoming.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+            Upcoming · next 30 days
+          </h2>
+          <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+            {data.upcoming.map((r) => (
+              <ReminderRow key={r.id} r={r} tone="upcoming" />
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Space summary cards */}

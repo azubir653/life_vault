@@ -35,14 +35,33 @@ model Space {
 }
 
 model Row {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   spaceId   String
-  space     Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  space     Space      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   data      Json // { [columnId]: value }
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  reminders Reminder[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   @@index([spaceId])
+}
+
+// A reminder anchored to a Date column value on a row.
+// Fire date = the row's date value shifted by offset, optionally repeating.
+model Reminder {
+  id          String     @id @default(cuid())
+  rowId       String
+  row         Row        @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  columnId    String // which date column on the row this anchors to
+  offsetValue Int        @default(0)
+  offsetUnit  OffsetUnit @default(year)
+  direction   Direction  @default(after)
+  repeat      RepeatMode @default(none)
+  note        String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([rowId])
 }
 
 enum Section {
@@ -54,4 +73,20 @@ enum Role {
   admin
   member
   viewer
+}
+
+enum OffsetUnit {
+  day
+  month
+  year
+}
+
+enum Direction {
+  before
+  after
+}
+
+enum RepeatMode {
+  none
+  yearly
 }

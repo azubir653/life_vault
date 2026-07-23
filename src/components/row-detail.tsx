@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { FieldInput } from "@/components/field-input";
+import { RowReminders } from "@/components/row-reminders";
 import { api, type Space, type RowRec, type RowData } from "@/lib/client";
 
 // Right-side slide-over. CSS transition per spec (Framer Motion deferred).
@@ -113,6 +114,15 @@ export function RowDetail({
             </p>
           )}
           {error && <p className="text-sm text-destructive">{error}</p>}
+
+          {row && (
+            <div className="space-y-2 border-t border-border pt-4">
+              <Label className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+                Reminders
+              </Label>
+              <RowReminders rowId={row.id} columns={space.columns} />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between p-4 border-t">

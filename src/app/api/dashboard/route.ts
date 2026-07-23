@@ -2,11 +2,20 @@ import { prisma } from "@/lib/prisma";
 import { handle } from "@/lib/api";
 import { requireUser } from "@/lib/guard";
 import type { ColumnDef } from "@/lib/columns";
+import { collectReminders } from "@/lib/reminders-server";
 
-// GET /api/dashboard — summary of spaces the user can see + recent activity.
+// GET /api/dashboard — summary of spaces the user can see + recent activity + reminders.
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();
+
+    const reminders = await collectReminders(user.id, new Date());
+    const overdue = reminders
+      .filter((r) => r.overdue)
+      .sort((a, b) => a.daysUntil - b.daysUntil);
+    const upcoming = reminders
+      .filter((r) => !r.overdue && r.daysUntil <= 30)
+      .sort((a, b) => a.daysUntil - b.daysUntil);
 
     const spaces = await prisma.space.findMany({
       where: {
@@ -28,6 +37,8 @@ export async function GET() {
           });
 
     return {
+      overdue,
+      upcoming,
       spaces: spaces.map((s) => ({
         id: s.id,
         name: s.name,

@@ -40,7 +40,41 @@ async function json<T>(res: Response): Promise<T> {
   return res.json();
 }
 
+export type OffsetUnit = "day" | "month" | "year";
+export type Direction = "before" | "after";
+export type RepeatMode = "none" | "yearly";
+
+// A stored reminder record (as returned for a row).
+export type Reminder = {
+  id: string;
+  rowId: string;
+  columnId: string;
+  offsetValue: number;
+  offsetUnit: OffsetUnit;
+  direction: Direction;
+  repeat: RepeatMode;
+  note: string | null;
+};
+
+// A resolved reminder with its computed fire date (dashboard / due list).
+export type ReminderItem = {
+  id: string;
+  rowId: string;
+  spaceId: string;
+  spaceName: string;
+  spaceIcon: string | null;
+  title: string | null;
+  columnName: string;
+  offset: string;
+  note: string | null;
+  fire: string;
+  daysUntil: number;
+  overdue: boolean;
+};
+
 export type DashboardData = {
+  overdue: ReminderItem[];
+  upcoming: ReminderItem[];
   spaces: {
     id: string;
     name: string;
@@ -95,6 +129,27 @@ export const api = {
     ),
   deleteSpace: (id: string) =>
     fetch(`/api/spaces/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
+  // — reminders —
+  listReminders: (rowId: string) =>
+    fetch(`/api/rows/${rowId}/reminders`).then(json<Reminder[]>),
+  addReminder: (
+    rowId: string,
+    def: {
+      columnId: string;
+      offsetValue: number;
+      offsetUnit: OffsetUnit;
+      direction: Direction;
+      repeat: RepeatMode;
+      note?: string;
+    },
+  ) =>
+    fetch(`/api/rows/${rowId}/reminders`, {
+      method: "POST",
+      body: JSON.stringify(def),
+    }).then(json<Reminder>),
+  deleteReminder: (id: string) =>
+    fetch(`/api/reminders/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
+
   addRow: (spaceId: string, data: RowData) =>
     fetch(`/api/spaces/${spaceId}/rows`, {
       method: "POST",
