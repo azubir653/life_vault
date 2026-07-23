@@ -15,6 +15,23 @@ export type Space = {
 
 export type RowRec = { id: string; spaceId: string; data: RowData };
 
+export type AccessLevel = "viewer" | "editor";
+
+export type SpaceMember = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: string;
+  level: AccessLevel;
+};
+export type AccessCandidate = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: string;
+};
+export type SpaceAccessData = { members: SpaceMember[]; candidates: AccessCandidate[] };
+
 export type Role = "admin" | "member" | "viewer";
 
 export type Me = {
@@ -113,7 +130,22 @@ export const api = {
 
   listSpaces: () => fetch("/api/spaces").then(json<Space[]>),
   getSpace: (id: string) =>
-    fetch(`/api/spaces/${id}`).then(json<Space & { rows: RowRec[] }>),
+    fetch(`/api/spaces/${id}`).then(
+      json<Space & { rows: RowRec[]; canManage: boolean; canWrite: boolean }>,
+    ),
+
+  // — per-space sharing (owner/admin only) —
+  listAccess: (spaceId: string) =>
+    fetch(`/api/spaces/${spaceId}/access`).then(json<SpaceAccessData>),
+  setAccess: (spaceId: string, userId: string, level: AccessLevel) =>
+    fetch(`/api/spaces/${spaceId}/access`, {
+      method: "POST",
+      body: JSON.stringify({ userId, level }),
+    }).then(json<unknown>),
+  removeAccess: (spaceId: string, userId: string) =>
+    fetch(`/api/spaces/${spaceId}/access/${userId}`, { method: "DELETE" }).then(
+      json<{ ok: boolean }>,
+    ),
   createSpace: (data: {
     name: string;
     section: Section;

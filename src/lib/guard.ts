@@ -18,10 +18,19 @@ export async function requireAdmin(): Promise<SessionUser> {
   return user;
 }
 
+// True if this user manages a space (can share it, edit columns, delete it).
+export function canManageSpace(
+  space: { section: string; ownerId: string | null },
+  user: SessionUser,
+) {
+  if (space.section === "personal") return space.ownerId === user.id;
+  return user.role === "admin" || space.ownerId === user.id;
+}
+
 // Load a space and enforce access. Rules:
-//  - personal spaces are visible ONLY to their owner (even admins can't see them)
-//  - family spaces are readable by any signed-in user
-//  - writes are blocked for viewers (read-only role)
+//  - personal spaces: owner only (hidden even from admins)
+//  - family spaces: owner + global admin have full access; everyone else needs
+//    a SpaceAccess row — editor = read+write, viewer = read only
 // Returns the space; throws 404 (never leak existence) or 403.
 export async function requireSpaceAccess(
   spaceId: string,
@@ -30,14 +39,54 @@ export async function requireSpaceAccess(
 ) {
   const space = await prisma.space.findUnique({ where: { id: spaceId } });
   if (!space) throw new HttpError(404, "space not found");
-  if (space.section === "personal" && space.ownerId !== user.id)
-    throw new HttpError(404, "space not found"); // hide, don't reveal
-  if (opts.write && user.role === "viewer")
-    throw new HttpError(403, "your role is read-only");
+
+  // Personal — owner only, always full access to their own.
+  if (space.section === "personal") {
+    if (space.ownerId !== user.id) throw new HttpError(404, "space not found");
+    return space;
+  }
+
+  // Family — owner or admin get full access.
+  if (user.role === "admin" || space.ownerId === user.id) return space;
+
+  // Otherwise require an explicit share.
+  const access = await prisma.spaceAccess.findUnique({
+    where: { spaceId_userId: { spaceId, userId: user.id } },
+  });
+  if (!access) throw new HttpError(404, "space not found"); // hide existence
+  if (opts.write && access.level !== "editor")
+    throw new HttpError(403, "you have view-only access to this space");
   return space;
 }
 
-// Creating spaces / general writes require a non-viewer role.
+// Only owner/admin may manage a space's sharing/structure.
+export async function requireSpaceManage(spaceId: string, user: SessionUser) {
+  const space = await prisma.space.findUnique({ where: { id: spaceId } });
+  if (!space) throw new HttpError(404, "space not found");
+  if (space.section === "personal" && space.ownerId !== user.id)
+    throw new HttpError(404, "space not found");
+  if (!canManageSpace(space, user))
+    throw new HttpError(403, "only the owner or an admin can manage this space");
+  return space;
+}
+
+// Creating spaces requires a non-viewer global role.
 export function assertCanWrite(user: SessionUser) {
   if (user.role === "viewer") throw new HttpError(403, "your role is read-only");
+}
+
+// Build the Prisma `where` that lists spaces a user may see.
+export function visibleSpacesWhere(user: SessionUser) {
+  const personal = { section: "personal" as const, ownerId: user.id };
+  if (user.role === "admin")
+    return { OR: [personal, { section: "family" as const }] };
+  return {
+    OR: [
+      personal,
+      {
+        section: "family" as const,
+        OR: [{ ownerId: user.id }, { access: { some: { userId: user.id } } }],
+      },
+    ],
+  };
 }

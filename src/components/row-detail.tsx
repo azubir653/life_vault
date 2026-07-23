@@ -12,11 +12,13 @@ import { api, type Space, type RowRec, type RowData } from "@/lib/client";
 export function RowDetail({
   space,
   row,
+  readOnly = false,
   onClose,
   onSaved,
 }: {
   space: Space;
   row: RowRec | null;
+  readOnly?: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -97,7 +99,10 @@ export function RowDetail({
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <fieldset
+          disabled={readOnly}
+          className="flex-1 overflow-y-auto p-4 space-y-4 border-0 disabled:opacity-100"
+        >
           {space.columns.map((c) => (
             <div key={c.id} className="space-y-2">
               <Label>{c.name}</Label>
@@ -120,19 +125,25 @@ export function RowDetail({
               <Label className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
                 Reminders
               </Label>
-              <RowReminders rowId={row.id} columns={space.columns} />
+              <RowReminders rowId={row.id} columns={space.columns} readOnly={readOnly} />
             </div>
           )}
-        </div>
+        </fieldset>
 
-        <div className="flex items-center justify-between p-4 border-t">
-          <Button variant="ghost" size="sm" onClick={remove}>
-            Delete row
-          </Button>
-          <Button onClick={save} disabled={busy}>
-            {busy ? "Saving…" : "Save"}
-          </Button>
-        </div>
+        {readOnly ? (
+          <div className="p-4 border-t text-center text-sm text-muted-foreground">
+            You have view-only access to this space.
+          </div>
+        ) : (
+          <div className="flex items-center justify-between p-4 border-t">
+            <Button variant="ghost" size="sm" onClick={remove}>
+              Delete row
+            </Button>
+            <Button onClick={save} disabled={busy}>
+              {busy ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        )}
       </aside>
     </>
   );

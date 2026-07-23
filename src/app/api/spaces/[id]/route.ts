@@ -1,20 +1,35 @@
 import { prisma } from "@/lib/prisma";
 import { parseColumns, ValidationError, type ColumnDef } from "@/lib/columns";
 import { handle, isSection } from "@/lib/api";
-import { requireUser, requireSpaceAccess } from "@/lib/guard";
+import {
+  requireUser,
+  requireSpaceAccess,
+  requireSpaceManage,
+  canManageSpace,
+} from "@/lib/guard";
 
 type Params = { params: Promise<{ id: string }> };
 
-// GET /api/spaces/[id] — one space with its rows (access-checked)
+// GET /api/spaces/[id] — one space with its rows + the caller's permissions
 export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
   return handle(async () => {
     const user = await requireUser();
-    await requireSpaceAccess(id, user);
-    return prisma.space.findUnique({
+    const space = await requireSpaceAccess(id, user);
+    const full = await prisma.space.findUnique({
       where: { id },
       include: { rows: { orderBy: { createdAt: "asc" } } },
     });
+    const canManage = canManageSpace(space, user);
+    // canWrite: managers always; otherwise editor share (family) or owner (personal)
+    let canWrite = canManage;
+    if (!canWrite && space.section === "family") {
+      const access = await prisma.spaceAccess.findUnique({
+        where: { spaceId_userId: { spaceId: id, userId: user.id } },
+      });
+      canWrite = access?.level === "editor";
+    }
+    return { ...full, canManage, canWrite };
   });
 }
 
@@ -23,7 +38,7 @@ export async function PATCH(req: Request, { params }: Params) {
   const { id } = await params;
   return handle(async () => {
     const user = await requireUser();
-    await requireSpaceAccess(id, user, { write: true });
+    await requireSpaceManage(id, user);
     const body = await req.json();
     const data: {
       name?: string;
@@ -52,7 +67,7 @@ export async function DELETE(_req: Request, { params }: Params) {
   const { id } = await params;
   return handle(async () => {
     const user = await requireUser();
-    await requireSpaceAccess(id, user, { write: true });
+    await requireSpaceManage(id, user);
     await prisma.space.delete({ where: { id } });
     return { ok: true };
   });

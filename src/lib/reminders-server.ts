@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { ColumnDef } from "@/lib/columns";
 import { computeFire, offsetLabel } from "@/lib/reminders";
+import { visibleSpacesWhere } from "@/lib/guard";
 
 export type ReminderItem = {
   id: string;
@@ -18,10 +19,13 @@ export type ReminderItem = {
 };
 
 // Collect every reminder in spaces this user can see, resolved to fire dates.
-// Personal-space isolation is enforced by the space query (ownerId).
-export async function collectReminders(userId: string, now: Date): Promise<ReminderItem[]> {
+// Visibility (personal isolation + per-space sharing) is enforced by the query.
+export async function collectReminders(
+  user: { id: string; role: string },
+  now: Date,
+): Promise<ReminderItem[]> {
   const spaces = await prisma.space.findMany({
-    where: { OR: [{ section: "family" }, { section: "personal", ownerId: userId }] },
+    where: visibleSpacesWhere(user),
     select: { id: true, name: true, icon: true, columns: true },
   });
   const spaceMap = new Map(spaces.map((s) => [s.id, s]));

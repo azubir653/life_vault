@@ -10,7 +10,7 @@ import { collectReminders } from "@/lib/reminders-server";
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();
-    const all = await collectReminders(user.id, new Date());
+    const all = await collectReminders(user, new Date());
     const due = all
       .filter((r) => r.overdue || r.daysUntil === 0)
       .sort((a, b) => a.daysUntil - b.daysUntil);

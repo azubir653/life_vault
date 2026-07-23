@@ -1,16 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { parseColumns, ValidationError } from "@/lib/columns";
 import { handle, isSection } from "@/lib/api";
-import { requireUser, assertCanWrite } from "@/lib/guard";
+import { requireUser, assertCanWrite, visibleSpacesWhere } from "@/lib/guard";
 
-// GET /api/spaces — family spaces (all signed-in users) + this user's personal spaces
+// GET /api/spaces — spaces this user may see (own personal + shared/owned family)
 export async function GET() {
   return handle(async () => {
     const user = await requireUser();
     return prisma.space.findMany({
-      where: {
-        OR: [{ section: "family" }, { section: "personal", ownerId: user.id }],
-      },
+      where: visibleSpacesWhere(user),
       orderBy: { createdAt: "asc" },
     });
   });

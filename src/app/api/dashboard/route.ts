@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { handle } from "@/lib/api";
-import { requireUser } from "@/lib/guard";
+import { requireUser, visibleSpacesWhere } from "@/lib/guard";
 import type { ColumnDef } from "@/lib/columns";
 import { collectReminders } from "@/lib/reminders-server";
 
@@ -9,7 +9,7 @@ export async function GET() {
   return handle(async () => {
     const user = await requireUser();
 
-    const reminders = await collectReminders(user.id, new Date());
+    const reminders = await collectReminders(user, new Date());
     const overdue = reminders
       .filter((r) => r.overdue)
       .sort((a, b) => a.daysUntil - b.daysUntil);
@@ -18,9 +18,7 @@ export async function GET() {
       .sort((a, b) => a.daysUntil - b.daysUntil);
 
     const spaces = await prisma.space.findMany({
-      where: {
-        OR: [{ section: "family" }, { section: "personal", ownerId: user.id }],
-      },
+      where: visibleSpacesWhere(user),
       include: { _count: { select: { rows: true } } },
       orderBy: { updatedAt: "desc" },
     });

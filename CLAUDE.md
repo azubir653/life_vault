@@ -233,6 +233,7 @@ The sidebar is split into two clearly labelled sections. Both section names are 
 | Jul 2026 | Personal spaces isolated by `Space.ownerId` (hidden even from admin) | Matches §05 "Private Space owner-only"; guard returns 404 to not leak existence |
 | Jul 2026 | Super-admin seeded from env via `scripts/seed-admin.ts` | No self-signup; admin provisions others (user-mgmt UI = later slice) |
 | Jul 2026 | Appearance prefs in localStorage (theme/accent/style) | Per-browser now; migrate to per-user DB once auth UI matures |
+| Jul 2026 | **Per-space RBAC**: family spaces shared explicitly via `SpaceAccess` (viewer/editor) | §05 "shared spaces" is explicit, not all-family; owner + global admin have implicit full access + manage; personal stays owner-only. Enforced in `src/lib/guard.ts` (`requireSpaceAccess`, `requireSpaceManage`, `visibleSpacesWhere`) |
 
 ---
 

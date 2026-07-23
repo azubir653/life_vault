@@ -28,10 +28,25 @@ model Space {
   icon      String? // optional emoji
   columns   Json // ColumnDef[]  — see src/lib/columns.ts
   rows      Row[]
+  access    SpaceAccess[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([ownerId])
+}
+
+// Per-space sharing for family spaces. Owner + global admin have implicit
+// full access; everyone else needs a row here. See src/lib/guard.ts.
+model SpaceAccess {
+  id        String      @id @default(cuid())
+  spaceId   String
+  space     Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  userId    String
+  level     AccessLevel @default(viewer)
+  createdAt DateTime    @default(now())
+
+  @@unique([spaceId, userId])
+  @@index([userId])
 }
 
 model Row {
@@ -89,4 +104,9 @@ enum Direction {
 enum RepeatMode {
   none
   yearly
+}
+
+enum AccessLevel {
+  viewer
+  editor
 }

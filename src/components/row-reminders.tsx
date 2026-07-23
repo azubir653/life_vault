@@ -25,9 +25,11 @@ import { offsetLabel } from "@/lib/reminders";
 export function RowReminders({
   rowId,
   columns,
+  readOnly = false,
 }: {
   rowId: string;
   columns: ColumnDef[];
+  readOnly?: boolean;
 }) {
   const dateCols = columns.filter((c) => c.type === "date");
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -99,18 +101,25 @@ export function RowReminders({
                 </div>
                 {r.note && <div className="text-xs text-muted-foreground">{r.note}</div>}
               </div>
-              <button
-                onClick={() => remove(r.id)}
-                className="text-muted-foreground hover:text-destructive"
-                aria-label="Delete reminder"
-              >
-                ✕
-              </button>
+              {!readOnly && (
+                <button
+                  onClick={() => remove(r.id)}
+                  className="text-muted-foreground hover:text-destructive"
+                  aria-label="Delete reminder"
+                >
+                  ✕
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
+      {readOnly ? (
+        reminders.length === 0 && (
+          <p className="text-xs text-muted-foreground">No reminders.</p>
+        )
+      ) : (
       <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
         <div className="grid grid-cols-2 gap-2">
           <div className="col-span-2">
@@ -174,6 +183,7 @@ export function RowReminders({
           {busy ? "Adding…" : "+ Add reminder"}
         </Button>
       </div>
+      )}
     </div>
   );
 }

@@ -15,11 +15,14 @@ import { api, type Space, type RowRec } from "@/lib/client";
 import { formatCell } from "@/components/field-input";
 import { AddColumnDialog } from "@/components/add-column-dialog";
 import { EditColumnDialog } from "@/components/edit-column-dialog";
+import { ShareDialog } from "@/components/share-dialog";
 import { RowDetail } from "@/components/row-detail";
 
 export function SpaceView({ id }: { id: string }) {
   const [space, setSpace] = useState<Space | null>(null);
   const [rows, setRows] = useState<RowRec[]>([]);
+  const [canManage, setCanManage] = useState(false);
+  const [canWrite, setCanWrite] = useState(false);
   const [selected, setSelected] = useState<RowRec | null>(null);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -29,6 +32,8 @@ export function SpaceView({ id }: { id: string }) {
       const s = await api.getSpace(id);
       setSpace(s);
       setRows(s.rows);
+      setCanManage(s.canManage);
+      setCanWrite(s.canWrite);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -72,22 +77,34 @@ export function SpaceView({ id }: { id: string }) {
             </span>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={deleteSpace}
-          className="text-muted-foreground hover:text-destructive"
-        >
-          Delete space
-        </Button>
+        <div className="flex items-center gap-2">
+          {space.section === "family" && canManage && <ShareDialog spaceId={id} />}
+          {!canWrite && (
+            <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
+              View only
+            </span>
+          )}
+          {canManage && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={deleteSpace}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              Delete space
+            </Button>
+          )}
+        </div>
       </div>
 
-      <div className="flex gap-2 mb-5">
-        <Button size="sm" onClick={addRow} disabled={space.columns.length === 0}>
-          + Add row
-        </Button>
-        <AddColumnDialog space={space} onDone={load} />
-      </div>
+      {canWrite && (
+        <div className="flex gap-2 mb-5">
+          <Button size="sm" onClick={addRow} disabled={space.columns.length === 0}>
+            + Add row
+          </Button>
+          {canManage && <AddColumnDialog space={space} onDone={load} />}
+        </div>
+      )}
 
       {space.columns.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 px-8 py-16 text-center">
@@ -109,7 +126,9 @@ export function SpaceView({ id }: { id: string }) {
                   >
                     <span className="inline-flex items-center">
                       {c.name}
-                      <EditColumnDialog space={space} index={i} onDone={load} />
+                      {canManage && (
+                        <EditColumnDialog space={space} index={i} onDone={load} />
+                      )}
                     </span>
                   </TableHead>
                 ))}
@@ -151,6 +170,7 @@ export function SpaceView({ id }: { id: string }) {
       <RowDetail
         space={space}
         row={selected}
+        readOnly={!canWrite}
         onClose={() => setSelected(null)}
         onSaved={load}
       />
