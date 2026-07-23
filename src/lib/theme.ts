@@ -33,6 +33,24 @@ export function readPrefs(): Prefs {
   };
 }
 
+// Is the effective theme currently dark? (resolves "system" via matchMedia)
+export function effectiveDark(): boolean {
+  const p = readPrefs();
+  return (
+    p.theme === "dark" ||
+    (p.theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
+  );
+}
+
+// Set just the light/dark theme and apply immediately.
+export function setTheme(theme: Theme) {
+  const next = { ...readPrefs(), theme };
+  localStorage.setItem(KEYS.theme, theme);
+  applyPrefs(next);
+}
+
 // Apply prefs to <html> (dark class + data attrs). Resolves "system" via matchMedia.
 export function applyPrefs(p: Prefs) {
   const d = document.documentElement;

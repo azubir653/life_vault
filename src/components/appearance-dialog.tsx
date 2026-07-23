@@ -19,7 +19,7 @@ import {
   type Prefs,
 } from "@/lib/theme";
 
-export function AppearanceDialog() {
+export function AppearanceDialog({ trigger }: { trigger?: React.ReactElement }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
 
   // hydrate from localStorage after mount (SSR has no localStorage)
@@ -32,16 +32,19 @@ export function AppearanceDialog() {
     applyPrefs(next);
   }
 
+  const defaultTrigger = (
+    <button
+      aria-label="Appearance"
+      title="Appearance"
+      className="grid h-9 w-9 place-items-center rounded-lg border border-border text-base transition-colors hover:bg-accent"
+    >
+      🎨
+    </button>
+  );
+
   return (
     <Dialog>
-      <DialogTrigger
-        render={
-          <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent/50">
-            <span className="w-5 text-center">◐</span>
-            Appearance
-          </button>
-        }
-      />
+      <DialogTrigger render={trigger ?? defaultTrigger} />
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="font-display text-xl">Appearance</DialogTitle>
