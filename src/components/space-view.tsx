@@ -16,6 +16,7 @@ import { formatCell } from "@/components/field-input";
 import { AddColumnDialog } from "@/components/add-column-dialog";
 import { EditColumnDialog } from "@/components/edit-column-dialog";
 import { ShareDialog } from "@/components/share-dialog";
+import { EmojiPicker } from "@/components/emoji-picker";
 import { RowDetail } from "@/components/row-detail";
 
 export function SpaceView({ id }: { id: string }) {
@@ -68,12 +69,24 @@ export function SpaceView({ id }: { id: string }) {
     return <div className="p-8 text-muted-foreground animate-pulse">Loading…</div>;
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10 lv-rise">
-      <div className="flex items-start justify-between mb-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-8 py-8 sm:py-10 lv-rise">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-8">
         <div className="flex items-center gap-4">
-          <span className="grid place-items-center h-14 w-14 rounded-2xl bg-accent text-2xl shadow-[var(--shadow-soft)]">
-            {space.icon ?? "📄"}
-          </span>
+          {canManage ? (
+            <div className="[&_button]:h-14 [&_button]:w-14 [&_button]:rounded-2xl [&_button]:text-2xl [&_button]:bg-accent [&_button]:shadow-[var(--shadow-soft)]">
+              <EmojiPicker
+                value={space.icon ?? ""}
+                onChange={async (icon) => {
+                  await api.updateSpace(id, { icon });
+                  load();
+                }}
+              />
+            </div>
+          ) : (
+            <span className="grid place-items-center h-14 w-14 rounded-2xl bg-accent text-2xl shadow-[var(--shadow-soft)]">
+              {space.icon ?? "📄"}
+            </span>
+          )}
           <div>
             <h1 className="font-display text-3xl font-semibold tracking-tight">
               {space.name}
@@ -83,7 +96,7 @@ export function SpaceView({ id }: { id: string }) {
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canManage && (
             <Button
               size="sm"

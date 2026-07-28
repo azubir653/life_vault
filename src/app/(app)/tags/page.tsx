@@ -23,7 +23,7 @@ export default function TagsPage() {
   const shown = tags.filter((t) => t.name.includes(q.trim().toLowerCase()));
 
   return (
-    <div className="mx-auto max-w-4xl px-8 py-10 lv-rise">
+    <div className="mx-auto max-w-4xl px-4 sm:px-8 py-8 sm:py-10 lv-rise">
       <h1 className="font-display text-3xl font-semibold tracking-tight">Tags</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Labels across every space you can see. Pick one to find what carries it.

@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { api, type Section } from "@/lib/client";
+import { EmojiPicker } from "@/components/emoji-picker";
 
 export function NewSpaceDialog({ onCreated }: { onCreated: () => void }) {
   const [open, setOpen] = useState(false);
@@ -78,13 +79,8 @@ export function NewSpaceDialog({ onCreated }: { onCreated: () => void }) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="sp-icon">Icon (emoji, optional)</Label>
-            <Input
-              id="sp-icon"
-              value={icon}
-              onChange={(e) => setIcon(e.target.value)}
-              placeholder="🏠"
-            />
+            <Label>Icon</Label>
+            <EmojiPicker value={icon} onChange={setIcon} />
           </div>
           <div className="space-y-2">
             <Label>Section</Label>

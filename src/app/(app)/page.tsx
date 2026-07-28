@@ -88,7 +88,7 @@ export default function Dashboard() {
   const pinned = data?.spaces.filter((s) => s.pinned) ?? [];
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-12 lv-rise">
+    <div className="mx-auto max-w-5xl px-4 sm:px-8 py-10 sm:py-12 lv-rise">
       <p className="mb-3 text-sm font-medium uppercase tracking-[0.15em] text-primary/80">
         Your family vault
       </p>
