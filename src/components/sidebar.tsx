@@ -6,21 +6,24 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { api, type Space, type Me } from "@/lib/client";
 import { NewSpaceDialog } from "@/components/new-space-dialog";
+import { readLabels } from "@/lib/labels";
 
 export function Sidebar() {
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [me, setMe] = useState<Me | null>(null);
+  const [labels, setLabels] = useState(readLabels());
   const pathname = usePathname();
 
   const load = () => api.listSpaces().then(setSpaces).catch(console.error);
   useEffect(() => {
     load();
+    setLabels(readLabels());
     api.me().then(setMe).catch(() => setMe(null));
   }, []);
 
   const groups: { key: "personal" | "family"; label: string }[] = [
-    { key: "personal", label: "Personal" },
-    { key: "family", label: "Family" },
+    { key: "personal", label: labels.personal },
+    { key: "family", label: labels.family },
   ];
 
   return (
@@ -54,6 +57,9 @@ export function Sidebar() {
             Members
           </NavLink>
         )}
+        <NavLink href="/settings" active={pathname === "/settings"} icon="⚙">
+          Settings
+        </NavLink>
 
         {groups.map((g) => {
           const items = spaces.filter((s) => s.section === g.key);

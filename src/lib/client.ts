@@ -133,6 +133,11 @@ export type DashboardData = {
 
 export const api = {
   me: () => fetch("/api/me").then(json<Me>),
+  changePassword: (current: string, next: string) =>
+    fetch("/api/me/password", {
+      method: "PATCH",
+      body: JSON.stringify({ current, next }),
+    }).then(json<{ ok: boolean }>),
   dashboard: () => fetch("/api/dashboard").then(json<DashboardData>),
 
   // — members (admin only) —
