@@ -45,7 +45,9 @@ export async function PATCH(req: Request, { params }: Params) {
       section?: "personal" | "family";
       icon?: string | null;
       columns?: ColumnDef[];
+      pinned?: boolean;
     } = {};
+    if (body.pinned !== undefined) data.pinned = Boolean(body.pinned);
     if (body.name !== undefined) {
       if (typeof body.name !== "string" || !body.name.trim())
         throw new ValidationError("name must be non-empty");

@@ -10,6 +10,7 @@ export type Space = {
   name: string;
   section: Section;
   icon: string | null;
+  pinned: boolean;
   columns: ColumnDef[];
 };
 
@@ -115,6 +116,7 @@ export type DashboardData = {
     name: string;
     icon: string | null;
     section: Section;
+    pinned: boolean;
     rowCount: number;
     updatedAt: string;
   }[];
@@ -179,7 +181,10 @@ export const api = {
     fetch("/api/spaces", { method: "POST", body: JSON.stringify(data) }).then(
       json<Space>,
     ),
-  updateSpace: (id: string, data: Partial<Pick<Space, "name" | "section" | "icon" | "columns">>) =>
+  updateSpace: (
+    id: string,
+    data: Partial<Pick<Space, "name" | "section" | "icon" | "columns" | "pinned">>,
+  ) =>
     fetch(`/api/spaces/${id}`, { method: "PATCH", body: JSON.stringify(data) }).then(
       json<Space>,
     ),

@@ -4,6 +4,32 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, type DashboardData, type ReminderItem } from "@/lib/client";
 
+type SpaceSummary = DashboardData["spaces"][number];
+
+function SpaceCard({ s }: { s: SpaceSummary }) {
+  return (
+    <Link
+      href={`/spaces/${s.id}`}
+      className="group rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition-colors hover:border-primary/40"
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-xl">
+          {s.icon ?? "📄"}
+        </span>
+        <span className="text-xs capitalize text-muted-foreground">
+          {s.pinned ? "📌 " : ""}
+          {s.section}
+        </span>
+      </div>
+      <div className="font-medium group-hover:text-primary">{s.name}</div>
+      <div className="mt-0.5 text-sm text-muted-foreground">
+        {s.rowCount} item{s.rowCount === 1 ? "" : "s"} ·{" "}
+        {new Date(s.updatedAt).toLocaleDateString()}
+      </div>
+    </Link>
+  );
+}
+
 function whenLabel(r: ReminderItem): string {
   if (r.daysUntil === 0) return "today";
   if (r.daysUntil < 0) return `${-r.daysUntil}d ago`;
@@ -59,6 +85,7 @@ export default function Dashboard() {
   }, []);
 
   const totalRows = data?.spaces.reduce((n, s) => n + s.rowCount, 0) ?? 0;
+  const pinned = data?.spaces.filter((s) => s.pinned) ?? [];
 
   return (
     <div className="mx-auto max-w-5xl px-8 py-12 lv-rise">
@@ -105,10 +132,24 @@ export default function Dashboard() {
         </section>
       )}
 
-      {/* Space summary cards */}
+      {/* Pinned cards — curated by owners/admins, shown to everyone with access */}
+      {pinned.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+            📌 Pinned
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {pinned.map((s) => (
+              <SpaceCard key={s.id} s={s} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* All spaces */}
       <section className="mt-10">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-          Spaces
+          {pinned.length > 0 ? "All spaces" : "Spaces"}
         </h2>
         {data && data.spaces.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card/50 px-8 py-12 text-center text-muted-foreground">
@@ -117,24 +158,7 @@ export default function Dashboard() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(data?.spaces ?? []).map((s) => (
-              <Link
-                key={s.id}
-                href={`/spaces/${s.id}`}
-                className="group rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] transition-colors hover:border-primary/40"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-xl">
-                    {s.icon ?? "📄"}
-                  </span>
-                  <span className="text-xs capitalize text-muted-foreground">
-                    {s.section}
-                  </span>
-                </div>
-                <div className="font-medium group-hover:text-primary">{s.name}</div>
-                <div className="mt-0.5 text-sm text-muted-foreground">
-                  {s.rowCount} item{s.rowCount === 1 ? "" : "s"} · {ago(s.updatedAt)}
-                </div>
-              </Link>
+              <SpaceCard key={s.id} s={s} />
             ))}
           </div>
         )}

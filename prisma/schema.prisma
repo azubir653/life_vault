@@ -26,6 +26,7 @@ model Space {
   section   Section
   ownerId   String? // creator; personal spaces are visible only to their owner
   icon      String? // optional emoji
+  pinned    Boolean @default(false) // featured as a dashboard card
   columns   Json // ColumnDef[]  — see src/lib/columns.ts
   rows      Row[]
   access    SpaceAccess[]

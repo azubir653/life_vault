@@ -42,6 +42,7 @@ export async function GET() {
         name: s.name,
         icon: s.icon,
         section: s.section,
+        pinned: s.pinned,
         rowCount: s._count.rows,
         updatedAt: s.updatedAt,
       })),

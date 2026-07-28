@@ -84,6 +84,19 @@ export function SpaceView({ id }: { id: string }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {canManage && (
+            <Button
+              size="sm"
+              variant={space.pinned ? "default" : "outline"}
+              onClick={async () => {
+                await api.updateSpace(id, { pinned: !space.pinned });
+                load();
+              }}
+              title={space.pinned ? "Unpin from dashboard" : "Pin to dashboard"}
+            >
+              {space.pinned ? "📌 Pinned" : "📌 Pin to dashboard"}
+            </Button>
+          )}
           {space.section === "family" && canManage && <ShareDialog spaceId={id} />}
           {!canWrite && (
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
