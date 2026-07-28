@@ -56,10 +56,29 @@ model Row {
   data        Json // { [columnId]: value }
   reminders   Reminder[]
   attachments Attachment[]
+  tags        RowTag[]
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
   @@index([spaceId])
+}
+
+// Global labels applied to rows across any space (family-wide).
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  rows      RowTag[]
+  createdAt DateTime @default(now())
+}
+
+model RowTag {
+  rowId String
+  row   Row    @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  tagId String
+  tag   Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([rowId, tagId])
+  @@index([tagId])
 }
 
 // A file (receipt, photo, PDF) attached to a row. Stored on local disk under

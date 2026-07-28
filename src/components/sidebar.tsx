@@ -46,6 +46,9 @@ export function Sidebar() {
         <NavLink href="/" active={pathname === "/"} icon="◱">
           Dashboard
         </NavLink>
+        <NavLink href="/tags" active={pathname === "/tags"} icon="#">
+          Tags
+        </NavLink>
         {me?.role === "admin" && (
           <NavLink href="/members" active={pathname === "/members"} icon="👥">
             Members

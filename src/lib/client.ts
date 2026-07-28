@@ -15,6 +15,16 @@ export type Space = {
 
 export type RowRec = { id: string; spaceId: string; data: RowData };
 
+export type Tag = { id: string; name: string };
+export type TagCount = { id: string; name: string; count: number };
+export type TaggedRow = {
+  rowId: string;
+  spaceId: string;
+  spaceName: string;
+  spaceIcon: string | null;
+  title: string | null;
+};
+
 export type Attachment = {
   id: string;
   filename: string;
@@ -189,6 +199,19 @@ export const api = {
     }).then(json<Reminder>),
   deleteReminder: (id: string) =>
     fetch(`/api/reminders/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
+
+  // — tags —
+  listTags: () => fetch("/api/tags").then(json<TagCount[]>),
+  tagRows: (tagId: string) => fetch(`/api/tags/${tagId}/rows`).then(json<TaggedRow[]>),
+  listRowTags: (rowId: string) => fetch(`/api/rows/${rowId}/tags`).then(json<Tag[]>),
+  addRowTag: (rowId: string, name: string) =>
+    fetch(`/api/rows/${rowId}/tags`, { method: "POST", body: JSON.stringify({ name }) }).then(
+      json<Tag>,
+    ),
+  removeRowTag: (rowId: string, tagId: string) =>
+    fetch(`/api/rows/${rowId}/tags/${tagId}`, { method: "DELETE" }).then(
+      json<{ ok: boolean }>,
+    ),
 
   // — attachments —
   listAttachments: (rowId: string) =>
