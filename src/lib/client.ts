@@ -225,6 +225,13 @@ export const api = {
       json<{ ok: boolean }>,
     ),
 
+  // — image-column uploads —
+  uploadImage: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return fetch("/api/uploads", { method: "POST", body: fd }).then(json<{ id: string }>);
+  },
+
   // — attachments —
   listAttachments: (rowId: string) =>
     fetch(`/api/rows/${rowId}/attachments`).then(json<Attachment[]>),

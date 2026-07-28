@@ -12,6 +12,8 @@ export const COLUMN_TYPES = [
   "currency",
   "link",
   "richtext",
+  "rating",
+  "image",
 ] as const;
 
 export type ColumnType = (typeof COLUMN_TYPES)[number];
@@ -81,6 +83,13 @@ function validateValue(value: unknown, col: ColumnDef): void {
       break;
     case "yesno":
       if (typeof value !== "boolean") throw new ValidationError(`${col.name} must be yes/no`);
+      break;
+    case "rating":
+      if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 5)
+        throw new ValidationError(`${col.name} must be a rating 0–5`);
+      break;
+    case "image": // value is an Upload id (string)
+      if (typeof value !== "string") throw new ValidationError(`${col.name} must be an image`);
       break;
     case "dropdown":
       if (typeof value !== "string" || !col.options?.includes(value))

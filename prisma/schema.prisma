@@ -116,6 +116,16 @@ model Reminder {
   @@index([rowId])
 }
 
+// Loose uploaded blob (image-column values). Not tied to a row like Attachment.
+model Upload {
+  id         String   @id @default(cuid())
+  filename   String
+  storedName String
+  mime       String
+  size       Int
+  createdAt  DateTime @default(now())
+}
+
 enum Section {
   personal
   family

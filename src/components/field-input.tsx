@@ -10,7 +10,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ColumnDef } from "@/lib/client";
+import { useRef } from "react";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { api } from "@/lib/client";
 
 // Renders the right input for a column's type. Used by add-row and row detail.
 // ponytail: native <input type="date"> instead of a picker lib.
@@ -57,6 +59,14 @@ export function FieldInput({
           onChange={onChange}
         />
       );
+    case "rating":
+      return (
+        <StarRating value={typeof value === "number" ? value : 0} onChange={onChange} />
+      );
+    case "image":
+      return (
+        <ImageField value={typeof value === "string" ? value : ""} onChange={onChange} />
+      );
     case "dropdown":
       return (
         <Select
@@ -84,6 +94,77 @@ export function FieldInput({
         />
       );
   }
+}
+
+// Clickable 5-star rating input.
+function StarRating({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="flex gap-0.5 text-xl leading-none">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onChange(n === value ? 0 : n)}
+          className={n <= value ? "text-amber-500" : "text-muted-foreground/40"}
+          aria-label={`${n} star${n > 1 ? "s" : ""}`}
+        >
+          ★
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Single-image field: upload → stores an id; shows a thumbnail.
+function ImageField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div className="flex items-center gap-3">
+      {value ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/api/uploads/${value}`}
+          alt="preview"
+          className="h-16 w-16 rounded-md border border-border object-cover"
+        />
+      ) : (
+        <div className="grid h-16 w-16 place-items-center rounded-md border border-dashed border-border text-muted-foreground">
+          🖼
+        </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          const { id } = await api.uploadImage(f);
+          onChange(id);
+          if (input.current) input.current.value = "";
+        }}
+      />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          className="rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
+        >
+          {value ? "Replace" : "Upload"}
+        </button>
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-destructive"
+          >
+            Remove
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 // Read-only display of a cell value in the table.
@@ -117,6 +198,24 @@ export function formatCell(col: ColumnDef, value: unknown): React.ReactNode {
         </span>
       );
     }
+    case "rating": {
+      const n = typeof value === "number" ? value : 0;
+      return (
+        <span className="text-amber-500">
+          {"★".repeat(n)}
+          <span className="text-muted-foreground/40">{"★".repeat(5 - n)}</span>
+        </span>
+      );
+    }
+    case "image":
+      // eslint-disable-next-line @next/next/no-img-element
+      return (
+        <img
+          src={`/api/uploads/${String(value)}`}
+          alt=""
+          className="h-9 w-9 rounded object-cover"
+        />
+      );
     default:
       return String(value);
   }
