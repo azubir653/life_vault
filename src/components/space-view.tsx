@@ -97,10 +97,27 @@ export function SpaceView({ id }: { id: string }) {
               {space.pinned ? "📌 Pinned" : "📌 Pin to dashboard"}
             </Button>
           )}
+          {space.section === "family" && canManage && (
+            <Button
+              size="sm"
+              variant={space.locked ? "default" : "outline"}
+              onClick={async () => {
+                await api.updateSpace(id, { locked: !space.locked });
+                load();
+              }}
+              title={
+                space.locked
+                  ? "Unlock — let editors edit again"
+                  : "Lock edits — make view-only for shared members"
+              }
+            >
+              {space.locked ? "🔒 Locked" : "🔓 Lock edits"}
+            </Button>
+          )}
           {space.section === "family" && canManage && <ShareDialog spaceId={id} />}
           {!canWrite && (
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
-              View only
+              {space.locked ? "🔒 Locked by owner" : "View only"}
             </span>
           )}
           {canManage && (

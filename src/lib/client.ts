@@ -11,6 +11,7 @@ export type Space = {
   section: Section;
   icon: string | null;
   pinned: boolean;
+  locked: boolean;
   columns: ColumnDef[];
 };
 
@@ -183,7 +184,7 @@ export const api = {
     ),
   updateSpace: (
     id: string,
-    data: Partial<Pick<Space, "name" | "section" | "icon" | "columns" | "pinned">>,
+    data: Partial<Pick<Space, "name" | "section" | "icon" | "columns" | "pinned" | "locked">>,
   ) =>
     fetch(`/api/spaces/${id}`, { method: "PATCH", body: JSON.stringify(data) }).then(
       json<Space>,

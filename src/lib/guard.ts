@@ -46,7 +46,7 @@ export async function requireSpaceAccess(
     return space;
   }
 
-  // Family — owner or admin get full access.
+  // Family — owner or admin get full access (even when locked).
   if (user.role === "admin" || space.ownerId === user.id) return space;
 
   // Otherwise require an explicit share.
@@ -54,8 +54,12 @@ export async function requireSpaceAccess(
     where: { spaceId_userId: { spaceId, userId: user.id } },
   });
   if (!access) throw new HttpError(404, "space not found"); // hide existence
-  if (opts.write && access.level !== "editor")
-    throw new HttpError(403, "you have view-only access to this space");
+  if (opts.write) {
+    if (space.locked)
+      throw new HttpError(403, "the owner has locked this space for editing");
+    if (access.level !== "editor")
+      throw new HttpError(403, "you have view-only access to this space");
+  }
   return space;
 }
 

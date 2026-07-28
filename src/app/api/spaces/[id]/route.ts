@@ -21,9 +21,9 @@ export async function GET(_req: Request, { params }: Params) {
       include: { rows: { orderBy: { createdAt: "asc" } } },
     });
     const canManage = canManageSpace(space, user);
-    // canWrite: managers always; otherwise editor share (family) or owner (personal)
+    // canWrite: managers (owner/admin) always; shared editors only when not locked
     let canWrite = canManage;
-    if (!canWrite && space.section === "family") {
+    if (!canWrite && space.section === "family" && !space.locked) {
       const access = await prisma.spaceAccess.findUnique({
         where: { spaceId_userId: { spaceId: id, userId: user.id } },
       });
@@ -46,8 +46,10 @@ export async function PATCH(req: Request, { params }: Params) {
       icon?: string | null;
       columns?: ColumnDef[];
       pinned?: boolean;
+      locked?: boolean;
     } = {};
     if (body.pinned !== undefined) data.pinned = Boolean(body.pinned);
+    if (body.locked !== undefined) data.locked = Boolean(body.locked);
     if (body.name !== undefined) {
       if (typeof body.name !== "string" || !body.name.trim())
         throw new ValidationError("name must be non-empty");
