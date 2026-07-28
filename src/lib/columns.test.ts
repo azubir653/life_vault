@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   parseColumns,
   parseRowData,
+  sanitizeHtml,
   ValidationError,
   type ColumnDef,
 } from "./columns";
@@ -57,4 +58,18 @@ throws(() => parseRowData({ c: "invalid" }, cols), "dropdown value not in option
 throws(() => parseRowData({ d: "not-a-date" }, cols), "bad date rejected");
 throws(() => parseRowData({ e: "yes" }, cols), "yesno must be boolean");
 
-console.log("✓ columns validation checks passed");
+// --- richtext sanitization (stored-XSS guard) ---
+const rtCols = parseColumns([{ id: "notes", name: "Notes", type: "richtext" }]);
+const dirty = parseRowData(
+  { notes: `<p>hi</p><script>steal()</script><a href="javascript:evil()" onclick="x()">z</a>` },
+  rtCols,
+);
+const cleaned = dirty.notes as string;
+assert.ok(!/<script/i.test(cleaned), "script tag stripped");
+assert.ok(!/onclick/i.test(cleaned), "event handler stripped");
+assert.ok(!/javascript:/i.test(cleaned), "javascript: url neutralized");
+assert.ok(cleaned.includes("<p>hi</p>"), "safe markup kept");
+
+assert.equal(sanitizeHtml("<b>ok</b>"), "<b>ok</b>");
+
+console.log("✓ columns validation + sanitizer checks passed");

@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ColumnDef } from "@/lib/client";
+import { RichTextEditor } from "@/components/rich-text-editor";
 
 // Renders the right input for a column's type. Used by add-row and row detail.
 // ponytail: native <input type="date"> instead of a picker lib.
@@ -47,6 +48,13 @@ export function FieldInput({
         <Checkbox
           checked={value === true}
           onCheckedChange={(c) => onChange(c === true)}
+        />
+      );
+    case "richtext":
+      return (
+        <RichTextEditor
+          value={typeof value === "string" ? value : ""}
+          onChange={onChange}
         />
       );
     case "dropdown":
@@ -100,6 +108,15 @@ export function formatCell(col: ColumnDef, value: unknown): React.ReactNode {
           link
         </a>
       );
+    case "richtext": {
+      // strip tags for a compact table preview
+      const text = String(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      return (
+        <span className="text-muted-foreground">
+          {text.length > 60 ? text.slice(0, 60) + "…" : text || "—"}
+        </span>
+      );
+    }
     default:
       return String(value);
   }

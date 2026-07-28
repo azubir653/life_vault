@@ -11,6 +11,7 @@ export const COLUMN_TYPES = [
   "yesno",
   "currency",
   "link",
+  "richtext",
 ] as const;
 
 export type ColumnType = (typeof COLUMN_TYPES)[number];
@@ -65,6 +66,7 @@ function validateValue(value: unknown, col: ColumnDef): void {
   switch (col.type) {
     case "text":
     case "link":
+    case "richtext": // stored as an HTML string
       if (typeof value !== "string") throw new ValidationError(`${col.name} must be text`);
       break;
     case "number":
@@ -99,9 +101,27 @@ export function parseRowData(input: unknown, columns: ColumnDef[]): RowData {
     const col = byId.get(key);
     if (!col) throw new ValidationError(`unknown column id: ${key}`);
     validateValue(value, col);
-    clean[key] = value;
+    clean[key] =
+      col.type === "richtext" && typeof value === "string"
+        ? sanitizeHtml(value)
+        : value;
   }
   return clean;
+}
+
+// Strip the obvious XSS vectors from rich-text HTML before it is stored and
+// later rendered with dangerouslySetInnerHTML. Rich text comes from Tiptap
+// (safe) but the API accepts raw strings, so we clean at the trust boundary.
+// ponytail: regex cleaner for a trusted family app; swap for DOMPurify if the
+// input ever becomes untrusted.
+export function sanitizeHtml(s: string): string {
+  return s
+    .replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed)\b[^>]*>/gi, "")
+    .replace(/\son\w+\s*=\s*"[^"]*"/gi, "")
+    .replace(/\son\w+\s*=\s*'[^']*'/gi, "")
+    .replace(/\son\w+\s*=\s*[^\s>]+/gi, "")
+    .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, "$1=$2#$2");
 }
 
 // Small id generator — no crypto dependency needed for column ids.
