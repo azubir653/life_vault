@@ -49,6 +49,12 @@ export function SpaceView({ id }: { id: string }) {
     setSelected(row);
   }
 
+  async function resetColumn(columnId: string, name: string) {
+    if (!confirm(`Uncheck "${name}" for every row? (e.g. start a fresh trip)`)) return;
+    await api.resetColumn(id, columnId);
+    load();
+  }
+
   async function deleteSpace() {
     if (!confirm(`Delete space "${space?.name}" and all its rows?`)) return;
     await api.deleteSpace(id);
@@ -98,11 +104,24 @@ export function SpaceView({ id }: { id: string }) {
       </div>
 
       {canWrite && (
-        <div className="flex gap-2 mb-5">
+        <div className="flex flex-wrap gap-2 mb-5">
           <Button size="sm" onClick={addRow} disabled={space.columns.length === 0}>
             + Add row
           </Button>
           {canManage && <AddColumnDialog space={space} onDone={load} />}
+          {space.columns
+            .filter((c) => c.type === "yesno")
+            .map((c) => (
+              <Button
+                key={c.id}
+                size="sm"
+                variant="outline"
+                onClick={() => resetColumn(c.id, c.name)}
+                title={`Uncheck ${c.name} for all rows`}
+              >
+                ↺ Reset {c.name}
+              </Button>
+            ))}
         </div>
       )}
 

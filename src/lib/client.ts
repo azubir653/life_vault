@@ -146,6 +146,12 @@ export const api = {
   deleteUser: (id: string) =>
     fetch(`/api/users/${id}`, { method: "DELETE" }).then(json<{ ok: boolean }>),
 
+  resetColumn: (spaceId: string, columnId: string) =>
+    fetch(`/api/spaces/${spaceId}/reset-column`, {
+      method: "POST",
+      body: JSON.stringify({ columnId }),
+    }).then(json<{ reset: number }>),
+
   listSpaces: () => fetch("/api/spaces").then(json<Space[]>),
   getSpace: (id: string) =>
     fetch(`/api/spaces/${id}`).then(
