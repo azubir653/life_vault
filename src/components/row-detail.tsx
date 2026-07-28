@@ -148,6 +148,16 @@ export function RowDetail({
               <RowTags rowId={row.id} readOnly={readOnly} />
             </div>
           )}
+
+          {row && (
+            <button
+              type="button"
+              onClick={() => window.open(`/print/row/${row.id}`, "_blank")}
+              className="text-xs text-muted-foreground underline hover:text-foreground"
+            >
+              ⤓ Export this row as PDF
+            </button>
+          )}
         </fieldset>
 
         {readOnly ? (

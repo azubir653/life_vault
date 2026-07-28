@@ -128,6 +128,14 @@ export function SpaceView({ id }: { id: string }) {
             </Button>
           )}
           {space.section === "family" && canManage && <ShareDialog spaceId={id} />}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => window.open(`/print/space/${id}`, "_blank")}
+            title="Export as PDF"
+          >
+            ⤓ PDF
+          </Button>
           {!canWrite && (
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
               {space.locked ? "🔒 Locked by owner" : "View only"}
