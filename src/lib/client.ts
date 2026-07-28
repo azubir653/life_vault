@@ -109,6 +109,20 @@ export type ReminderItem = {
   overdue: boolean;
 };
 
+export type NotificationKind = "notice" | "message" | "reminder";
+export type Notification = {
+  id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string | null;
+  link: string | null;
+  fromId: string | null;
+  read: boolean;
+  createdAt: string;
+};
+export type NotificationList = { items: Notification[]; unread: number };
+export type Recipient = { id: string; name: string | null; email: string };
+
 export type DashboardData = {
   overdue: ReminderItem[];
   upcoming: ReminderItem[];
@@ -139,6 +153,25 @@ export const api = {
       body: JSON.stringify({ current, next }),
     }).then(json<{ ok: boolean }>),
   dashboard: () => fetch("/api/dashboard").then(json<DashboardData>),
+
+  // — notifications —
+  notifications: () => fetch("/api/notifications").then(json<NotificationList>),
+  recipients: () => fetch("/api/notifications/recipients").then(json<Recipient[]>),
+  sendNotification: (data: {
+    toAll?: boolean;
+    toUserId?: string;
+    title: string;
+    body?: string;
+    link?: string;
+  }) =>
+    fetch("/api/notifications", { method: "POST", body: JSON.stringify(data) }).then(
+      json<{ sent: number }>,
+    ),
+  markRead: (id?: string) =>
+    fetch("/api/notifications/read", {
+      method: "POST",
+      body: JSON.stringify(id ? { id } : {}),
+    }).then(json<{ updated: number }>),
 
   // — members (admin only) —
   listUsers: () => fetch("/api/users").then(json<Member[]>),

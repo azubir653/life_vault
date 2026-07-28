@@ -126,6 +126,28 @@ model Upload {
   createdAt  DateTime @default(now())
 }
 
+// In-app notification for a single recipient. Delivery is in-app only for now
+// (email/push deferred — §15 needs a provider decision).
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String // recipient
+  kind      NotificationKind @default(notice)
+  title     String
+  body      String?          @db.Text
+  link      String? // optional in-app path to open
+  fromId    String? // sender (user-to-user / admin notice)
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read])
+}
+
+enum NotificationKind {
+  notice // admin announcement
+  message // user-to-user
+  reminder // system reminder fired
+}
+
 enum Section {
   personal
   family

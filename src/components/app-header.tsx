@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AppearanceDialog } from "@/components/appearance-dialog";
+import { NotificationBell } from "@/components/notification-bell";
 
 // Slim top bar on every app page. Hamburger (mobile) + brand + theme controls.
 export function AppHeader({ onMenu }: { onMenu?: () => void }) {
@@ -23,6 +24,7 @@ export function AppHeader({ onMenu }: { onMenu?: () => void }) {
       </Link>
 
       <div className="ml-auto flex items-center gap-2">
+        <NotificationBell />
         <ThemeToggle />
         <AppearanceDialog />
       </div>
