@@ -18,6 +18,7 @@ import { EditColumnDialog } from "@/components/edit-column-dialog";
 import { ShareDialog } from "@/components/share-dialog";
 import { EmojiPicker } from "@/components/emoji-picker";
 import { RowDetail } from "@/components/row-detail";
+import { SpaceCharts } from "@/components/space-charts";
 
 export function SpaceView({ id }: { id: string }) {
   const [space, setSpace] = useState<Space | null>(null);
@@ -25,6 +26,7 @@ export function SpaceView({ id }: { id: string }) {
   const [canManage, setCanManage] = useState(false);
   const [canWrite, setCanWrite] = useState(false);
   const [selected, setSelected] = useState<RowRec | null>(null);
+  const [tab, setTab] = useState<"table" | "charts">("table");
   const [error, setError] = useState("");
   const router = useRouter();
 
@@ -154,7 +156,31 @@ export function SpaceView({ id }: { id: string }) {
         </div>
       </div>
 
-      {canWrite && (
+      {(() => {
+        const canChart =
+          space.columns.some((c) => c.type === "date") &&
+          space.columns.some((c) => ["number", "currency", "rating"].includes(c.type));
+        if (!canChart) return null;
+        return (
+          <div className="mb-5 inline-flex rounded-lg border border-border bg-card p-0.5 text-sm">
+            {(["table", "charts"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`rounded-md px-3 py-1.5 capitalize transition-colors ${
+                  tab === t
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {t === "charts" ? "📊 Charts" : "Table"}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
+
+      {tab === "table" && canWrite && (
         <div className="flex flex-wrap gap-2 mb-5">
           <Button size="sm" onClick={addRow} disabled={space.columns.length === 0}>
             + Add row
@@ -176,7 +202,9 @@ export function SpaceView({ id }: { id: string }) {
         </div>
       )}
 
-      {space.columns.length === 0 ? (
+      {tab === "charts" ? (
+        <SpaceCharts columns={space.columns} rows={rows} />
+      ) : space.columns.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 px-8 py-16 text-center">
           <div className="text-3xl mb-3">🧱</div>
           <p className="font-medium">No columns yet</p>

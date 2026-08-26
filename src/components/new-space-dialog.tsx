@@ -22,12 +22,14 @@ import {
 } from "@/components/ui/select";
 import { api, type Section } from "@/lib/client";
 import { EmojiPicker } from "@/components/emoji-picker";
+import { TEMPLATES } from "@/lib/templates";
 
 export function NewSpaceDialog({ onCreated }: { onCreated: () => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("");
   const [section, setSection] = useState<Section>("family");
+  const [tpl, setTpl] = useState("blank");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
@@ -37,10 +39,12 @@ export function NewSpaceDialog({ onCreated }: { onCreated: () => void }) {
     setBusy(true);
     setError("");
     try {
+      const template = TEMPLATES.find((t) => t.key === tpl);
       const space = await api.createSpace({
         name: name.trim(),
         section,
         icon: icon.trim() || undefined,
+        columns: template?.columns.length ? template.columns : undefined,
       });
       setName("");
       setIcon("");
@@ -68,6 +72,33 @@ export function NewSpaceDialog({ onCreated }: { onCreated: () => void }) {
           <DialogTitle>New Space</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Start from</Label>
+            <Select
+              value={tpl}
+              onValueChange={(v) => {
+                const key = v ?? "blank";
+                setTpl(key);
+                const t = TEMPLATES.find((x) => x.key === key);
+                if (t && key !== "blank") {
+                  if (!name.trim()) setName(t.name);
+                  if (!icon.trim()) setIcon(t.icon);
+                }
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {TEMPLATES.map((t) => (
+                  <SelectItem key={t.key} value={t.key}>
+                    {t.icon ? `${t.icon} ` : ""}
+                    {t.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="space-y-2">
             <Label htmlFor="sp-name">Name</Label>
             <Input
